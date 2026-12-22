@@ -1,1 +1,209 @@
-<!doctype html><html><body><h1>Golden English Audio</h1></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>골든영어 듣기</title>
+<style>
+  :root { --gold:#f2a900; --gold-soft:#fff4d6; --ink:#1c1c1e; --line:#e5e5ea; --muted:#6b6b70; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; background:#fff; color:var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100dvh; display:flex; flex-direction:column; }
+  main { width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 14px 34px; flex:1; }
+  a { color: inherit; text-decoration: none; }
+
+  .badge { display:inline-block; background: var(--gold-soft); color:#8a5c00; font-weight:800;
+    font-size: .92rem; padding: 6px 12px; border-radius: 999px; }
+  h1 { margin: 10px 0 2px; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.12; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: clamp(1.1rem, 5vw, 1.35rem); font-weight: 700; margin: 0 0 12px; }
+
+  .play-all { width:100%; min-height: 84px; display:flex; align-items:center; justify-content:center; gap:12px;
+    background: var(--gold); color:#1a1300; border: 0; border-radius: 22px; cursor: pointer;
+    font-size: clamp(1.45rem, 6.4vw, 1.9rem); font-weight: 900; letter-spacing: -.01em;
+    box-shadow: 0 4px 0 #c98a00; user-select:none; touch-action: manipulation; }
+  .play-all:active { transform: translateY(2px); box-shadow: 0 2px 0 #c98a00; }
+  .play-all.playing { background:#2f2f33; color:#fff; box-shadow: 0 4px 0 #111; }
+  .play-all .ico { font-size: 1.2em; }
+
+  .bar { height: 10px; background:#eee; border-radius:999px; overflow:hidden; margin: 12px 2px 0; }
+  .bar > i { display:block; height:100%; width:0%; background: var(--gold); transition: width .12s linear; }
+  .hint { color: var(--muted); font-size: .98rem; text-align:center; margin-top: 8px; min-height: 1.4em; font-weight: 600; }
+
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .row { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .word { display:flex; align-items:center; justify-content:center; text-align:center;
+    min-height: clamp(64px, 17vw, 92px); padding: 6px 8px;
+    border: 2px solid var(--line); border-radius: 18px; background:#fff; color: var(--ink);
+    font-size: clamp(1.35rem, 6.2vw, 1.95rem); font-weight: 800; letter-spacing: .01em; cursor: pointer;
+    touch-action: manipulation; user-select:none; word-break: keep-all; }
+  .word:active { background: #f5f5f5; }
+  .word.on { background: var(--gold-soft); border-color: var(--gold); }
+  .word .spk { font-size: .75em; margin-right: .35em; opacity:.55; }
+  .word.wide { grid-column: 1 / -1; }
+
+  .sent { margin: 22px 0 0; padding-top: 14px; border-top: 2px dashed var(--line); }
+  .sent h2 { font-size: 1.05rem; margin: 0 0 8px; color: var(--muted); }
+  .sent p { font-size: clamp(1.1rem, 4.6vw, 1.3rem); font-weight: 700; margin: 0 0 8px; line-height: 1.35; }
+
+  .nav { display:flex; gap:10px; margin-top: 22px; }
+  .nav a { flex:1; display:flex; align-items:center; justify-content:center; min-height: 54px;
+    border: 2px solid var(--line); border-radius: 16px; font-weight: 700; color:#3a3a3c; font-size:1.02rem; }
+  .nav a.home { flex: 0 0 36%; }
+
+  .home h1 { margin-top: 6px; }
+  .home h2 { font-size: 1.2rem; margin: 22px 0 8px; }
+  .list { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .item { display:flex; flex-direction:column; justify-content:center; min-height: 70px; padding: 8px 12px;
+    border: 2px solid var(--line); border-radius: 16px; }
+  .item b { font-size: 1.12rem; }
+  .item span { color: var(--muted); font-size: .95rem; font-weight: 600; margin-top: 2px; }
+  .foot { text-align:center; color:#9a9aa0; font-size:.86rem; margin-top: 26px; }
+  @media (min-width: 560px) { .row { gap: 14px; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const LESSONS = {"ab-l01": {"kind": "ab", "num": 1, "title": "Alphabets 01", "sub": "Aa · Bb · Cc", "badge": "알파벳 파닉스", "audio": "audio/ab-l01.mp3", "layout": "pairs", "rows": [["apple", "ant"], ["bat", "big"], ["cat", "cup"]], "worddir": "audio/words/ab/"}, "ab-l02": {"kind": "ab", "num": 2, "title": "Alphabets 02", "sub": "Dd · Ee · Ff", "badge": "알파벳 파닉스", "audio": "audio/ab-l02.mp3", "layout": "pairs", "rows": [["dad", "dog"], ["egg", "elephant"], ["fan", "fish"]], "worddir": "audio/words/ab/"}, "ab-l03": {"kind": "ab", "num": 3, "title": "Alphabets 03", "sub": "Review  Aa ~ Ff", "badge": "알파벳 파닉스", "audio": "audio/ab-l03.mp3", "layout": "pairs", "rows": [["apple", "egg"], ["ant", "bat"], ["cup", "dog"], ["fish", "dad"], ["egg", "big"], ["cat", "fan"]], "worddir": "audio/words/ab/"}, "ab-l04": {"kind": "ab", "num": 4, "title": "Alphabets 04", "sub": "Gg · Hh · Ii", "badge": "알파벳 파닉스", "audio": "audio/ab-l04.mp3", "layout": "pairs", "rows": [["gold", "girl"], ["hippo", "hug"], ["ink", "iguana"]], "worddir": "audio/words/ab/"}, "ab-l05": {"kind": "ab", "num": 5, "title": "Alphabets 05", "sub": "Jj · Kk · Ll · Mm", "badge": "알파벳 파닉스", "audio": "audio/ab-l05.mp3", "layout": "pairs", "rows": [["jam", "jelly"], ["kiwi", "koala"], ["lemon", "lip"], ["melon", "monkey"]], "worddir": "audio/words/ab/"}, "ab-l06": {"kind": "ab", "num": 6, "title": "Alphabets 06", "sub": "Review  Gg ~ Mm", "badge": "알파벳 파닉스", "audio": "audio/ab-l06.mp3", "layout": "pairs", "rows": [["jelly", "gold"], ["hug", "jam"], ["ink", "lemon"], ["koala", "kiwi"], ["lip", "girl"], ["hippo", "monkey"]], "worddir": "audio/words/ab/"}, "ab-l07": {"kind": "ab", "num": 7, "title": "Alphabets 07", "sub": "Nn · Oo · Pp", "badge": "알파벳 파닉스", "audio": "audio/ab-l07.mp3", "layout": "pairs", "rows": [["neck", "nuts"], ["orange", "octopus"], ["panda", "pizza"]], "worddir": "audio/words/ab/"}, "ab-l08": {"kind": "ab", "num": 8, "title": "Alphabets 08", "sub": "Qq · Rr · Ss", "badge": "알파벳 파닉스", "audio": "audio/ab-l08.mp3", "layout": "pairs", "rows": [["quiet", "queen"], ["robot", "ring"], ["sun", "sing"]], "worddir": "audio/words/ab/"}, "ab-l09": {"kind": "ab", "num": 9, "title": "Alphabets 09", "sub": "Review  Nn ~ Ss", "badge": "알파벳 파닉스", "audio": "audio/ab-l09.mp3", "layout": "pairs", "rows": [["neck", "orange"], ["octopus", "panda"], ["nuts", "pizza"], ["queen", "robot"], ["quiet", "ring"], ["sun", "queen"]], "worddir": "audio/words/ab/"}, "ab-l10": {"kind": "ab", "num": 10, "title": "Alphabets 10", "sub": "Tt · Uu · Vv", "badge": "알파벳 파닉스", "audio": "audio/ab-l10.mp3", "layout": "pairs", "rows": [["turtle", "tent"], ["up", "umbrella"], ["vest", "volcano"]], "worddir": "audio/words/ab/"}, "ab-l11": {"kind": "ab", "num": 11, "title": "Alphabets 11", "sub": "Ww · Xx · Yy · Zz", "badge": "알파벳 파닉스", "audio": "audio/ab-l11.mp3", "layout": "pairs", "rows": [["water", "window"], ["fox", "six"], ["yo-yo", "yellow"], ["zebra", "zoo"]], "worddir": "audio/words/ab/"}, "ab-l12": {"kind": "ab", "num": 12, "title": "Alphabets 12", "sub": "Review  Tt ~ Zz", "badge": "알파벳 파닉스", "audio": "audio/ab-l12.mp3", "layout": "pairs", "rows": [["turtle", "zebra"], ["yellow", "up"], ["vest", "water"], ["window", "volcano"], ["fox", "six"], ["yo-yo", "zoo"]], "worddir": "audio/words/ab/"}, "sw-l01": {"kind": "sw", "num": 1, "title": "Sight Words 01", "sub": "사이트워즈 단어 카드", "badge": "사이트워즈", "audio": "audio/sw-l01.mp3", "layout": "list", "rows": [["it"], ["is"], ["a"], ["an"], ["the"]], "worddir": "audio/words/sw/", "sentences": ["It is an apple.", "A bat is big.", "It is a cat.", "The cat is big."]}, "sw-l02": {"kind": "sw", "num": 2, "title": "Sight Words 02", "sub": "사이트워즈 단어 카드", "badge": "사이트워즈", "audio": "audio/sw-l02.mp3", "layout": "list", "rows": [["he"], ["not"], ["my"], ["his"], ["on"]], "worddir": "audio/words/sw/", "sentences": ["He is my dad.", "He is on the elephant.", "It is his fan.", "It is not on the dog."]}, "sw-l03": {"kind": "sw", "num": 3, "title": "Sight Words 03", "sub": "사이트워즈 단어 카드", "badge": "사이트워즈", "audio": "audio/sw-l03.mp3", "layout": "list", "rows": [["this"], ["that"], ["I"], ["in"], ["am"]], "worddir": "audio/words/sw/", "sentences": ["This is gold.", "That is an iguana.", "I am a hippo.", "I am in the cup."]}, "sw-l04": {"kind": "sw", "num": 4, "title": "Sight Words 04", "sub": "사이트워즈 단어 카드", "badge": "사이트워즈", "audio": "audio/sw-l04.mp3", "layout": "list", "rows": [["see"], ["can"], ["have"], ["you"], ["we"]], "worddir": "audio/words/sw/", "sentences": ["Can you see a koala?", "Can you see a monkey?", "You can have jam.", "We can have lemons."]}, "sw-l05": {"kind": "sw", "num": 5, "title": "Sight Words 05", "sub": "사이트워즈 단어 카드", "badge": "사이트워즈", "audio": "audio/sw-l05.mp3", "layout": "list", "rows": [["and"], ["like"], ["she"], ["do"], ["does"]], "worddir": "audio/words/sw/", "sentences": ["Do you like pizza?", "Does she like oranges?", "I like pizza and nuts.", "She likes big oranges."]}, "sw-l06": {"kind": "sw", "num": 6, "title": "Sight Words 06", "sub": "사이트워즈 단어 카드", "badge": "사이트워즈", "audio": "audio/sw-l06.mp3", "layout": "list", "rows": [["are"], ["where"], ["what"], ["they"], ["under"]], "worddir": "audio/words/sw/", "sentences": ["What are they?", "They are my robots.", "Where are they?", "They are under the sun."]}, "sw-l07": {"kind": "sw", "num": 7, "title": "Sight Words 07", "sub": "사이트워즈 단어 카드", "badge": "사이트워즈", "audio": "audio/sw-l07.mp3", "layout": "list", "rows": [["look"], ["at"], ["our"], ["your"], ["her"]], "worddir": "audio/words/sw/", "sentences": ["Look at the turtle.", "The turtle is on our tent.", "Look at your dog.", "The dog is on her vest."]}};
+const ORDER = ["ab-l01", "ab-l02", "ab-l03", "ab-l04", "ab-l05", "ab-l06", "ab-l07", "ab-l08", "ab-l09", "ab-l10", "ab-l11", "ab-l12", "sw-l01", "sw-l02", "sw-l03", "sw-l04", "sw-l05", "sw-l06", "sw-l07"];
+
+const app = document.getElementById('app');
+const qs = new URLSearchParams(location.search);
+const id = (qs.get('id') || '').toLowerCase().trim();
+
+let audio = new Audio();
+let mode = null;        // 'lesson' | 'word'
+let activeBtn = null;
+let raf = 0;
+
+function stopAll(resetPlayBtn) {
+  audio.pause();
+  audio.currentTime = 0;
+  cancelAnimationFrame(raf);
+  document.querySelectorAll('.word.on').forEach(el => el.classList.remove('on'));
+  const pb = document.getElementById('playAll');
+  if (pb) {
+    pb.classList.remove('playing');
+    pb.innerHTML = '<span class="ico">▶</span><span>전체 듣기</span>';
+  }
+  const bar = document.getElementById('barFill');
+  if (bar) bar.style.width = '0%';
+  const hint = document.getElementById('hint');
+  if (hint && resetPlayBtn !== false) hint.textContent = '';
+}
+
+function tick() {
+  const fill = document.getElementById('barFill');
+  if (fill && audio.duration) fill.style.width = (audio.currentTime / audio.duration * 100).toFixed(1) + '%';
+  if (!audio.paused) raf = requestAnimationFrame(tick);
+}
+
+function playSrc(src, what) {
+  stopAll();
+  mode = what.type;
+  activeBtn = what.btn || null;
+  audio = new Audio();
+  audio.src = src;
+  const pb = document.getElementById('playAll');
+  const hint = document.getElementById('hint');
+  if (what.type === 'lesson' && pb) {
+    pb.classList.add('playing');
+    pb.innerHTML = '<span class="ico">■</span><span>멈춤</span>';
+  }
+  if (activeBtn) activeBtn.classList.add('on');
+  hint.textContent = what.label ? what.label + ' 듣는 중' : '';
+  audio.addEventListener('ended', () => { stopAll(); });
+  audio.addEventListener('error', () => { stopAll(); if (hint) hint.textContent = '소리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; });
+  audio.play().then(() => { cancelAnimationFrame(raf); tick(); }).catch(() => {
+    if (hint) hint.textContent = '소리를 재생할 수 없어요. 다시 눌러 주세요.';
+    stopAll();
+  });
+}
+
+function renderLesson(L, lid) {
+  document.title = L.title + ' · 골든영어 듣기';
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <a class="badge" href="./">${L.badge}</a>
+    <h1>${L.title.replace('Alphabets', 'Lesson')}</h1>
+    <p class="sub">${L.sub}</p>
+    <button id="playAll" class="play-all" type="button"><span class="ico">▶</span><span>전체 듣기</span></button>
+    <div class="bar"><i id="barFill"></i></div>
+    <div id="hint" class="hint"></div>
+    <div id="words"></div>
+  `;
+  app.appendChild(wrap);
+
+  const pb = document.getElementById('playAll');
+  pb.addEventListener('click', () => {
+    if (mode === 'lesson' && !audio.paused) { stopAll(); return; }
+    playSrc(L.audio, { type: 'lesson', label: '전체 단어' });
+  });
+
+  const wordsBox = document.getElementById('words');
+  L.rows.forEach(row => {
+    const el = document.createElement('div');
+    el.className = L.layout === 'pairs' ? 'row' : 'grid';
+    row.forEach(w => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'word';
+      b.innerHTML = '<span class="spk">🔊</span>' + w;
+      b.addEventListener('click', () => {
+        if (activeBtn === b && mode === 'word' && !audio.paused) { stopAll(); return; }
+        playSrc(L.worddir + encodeURIComponent(w) + '.mp3', { type: 'word', btn: b, label: w });
+      });
+      el.appendChild(b);
+    });
+    wordsBox.appendChild(el);
+  });
+
+  if (L.sentences) {
+    const s = document.createElement('div');
+    s.className = 'sent';
+    s.innerHTML = '<h2>이 레슨의 문장 (교재 문장 페이지 QR로 듣기)</h2>' +
+      L.sentences.map(t => '<p>' + t + '</p>').join('');
+    app.appendChild(s);
+  }
+
+  const i = ORDER.indexOf(lid);
+  const prev = i > 0 ? ORDER[i - 1] : null;
+  const next = i < ORDER.length - 1 ? ORDER[i + 1] : null;
+  const nav = document.createElement('div');
+  nav.className = 'nav';
+  nav.innerHTML = `
+    <a class="home" href="./">☰ 목록</a>
+    ${prev ? `<a href="?id=${prev}">← ${LESSONS[prev].title.replace('Alphabets', 'Lesson')}</a>` : ''}
+    ${next ? `<a href="?id=${next}">${LESSONS[next].title.replace('Alphabets', 'Lesson')} →</a>` : ''}
+  `;
+  app.appendChild(nav);
+  const foot = document.createElement('div');
+  foot.className = 'foot';
+  foot.textContent = '골든영어 · 발음 듣기';
+  app.appendChild(foot);
+}
+
+function renderHome() {
+  document.title = '골든영어 듣기';
+  const box = document.createElement('div');
+  box.className = 'home';
+  box.innerHTML = '<h1>골든영어 듣기</h1><h2>알파벳 파닉스</h2><div class="list" id="listAb"></div>' +
+                  '<h2>사이트워즈</h2><div class="list" id="listSw"></div>' +
+                  '<div class="foot">QR을 찍거나 레슨을 눌러 주세요.</div>';
+  app.appendChild(box);
+  ORDER.forEach(lid => {
+    const L = LESSONS[lid];
+    const a = document.createElement('a');
+    a.className = 'item';
+    a.href = '?id=' + lid;
+    a.innerHTML = `<b>${L.title.replace('Alphabets', 'Lesson')}</b><span>${L.sub}</span>`;
+    document.getElementById(L.kind === 'ab' ? 'listAb' : 'listSw').appendChild(a);
+  });
+}
+
+if (id && LESSONS[id]) renderLesson(LESSONS[id], id);
+else renderHome();
+</script>
+</body>
+</html>
