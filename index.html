@@ -123,7 +123,7 @@ function playSrc(src, what) {
 }
 
 function renderLesson(L, lid) {
-  document.title = L.title + ' · 골든영어 듣기';
+  document.title = L.title.replace('Alphabets', 'Lesson') + ' · 골든영어 듣기';
   const wrap = document.createElement('div');
   wrap.innerHTML = `
     <a class="badge" href="./">${L.badge}</a>
